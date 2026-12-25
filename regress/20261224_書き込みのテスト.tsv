@@ -1,0 +1,35 @@
+番号	題	状態	判定	操作の種類	元のディスクと違うバイト：本物	同：自作	本物と自作で違うバイト	違うフレーム	起動し直し：本物と自作で違うバイト	起動し直し：違うフレーム	終わりの 50 秒の画面の種類（操作：本物・自作、起動し直し：本物・自作）	見直す理由
+10	Bakutoushi Patton-kun (Japan)	ok	よし	ゆっくり	3	3	0	0	0	0	29・29・237・237	
+13	Big Challenge! Go! Go! Bowling (Japan)	ok	よし	選ぶ	24	24	0	1	0	0	8・8・1024・1024	
+31	Bubble Bobble (Japan)	ok	よし	ゆっくり	16	16	0	0	0	0	1361・1361・1658・1658	
+34	Chitei Tairiku Ordola (Japan)	ok	よし	標準	4	4	0	0	0	371	2・2・408・400	
+36	Clu Clu Land (Japan) (En) (Disk Writer)	ok	よし	右へ進む	71	71	0	4727	0	0	467・467・662・662	
+43	Dandy - Zeuon no Fukkatsu (Japan)	ok	よし	面替えを遅く	2	2	0	0	0	0	4・4・4・4	
+51	Doremikko (Japan)	ok	よし	選ぶ・面替えを遅く	2700	2700	0	0	0	0	11・11・16・16	
+53	Dr. Chaos - Jigoku no Tobira (Japan)	ok	よし	選ぶ	10	10	0	6	0	0	799・799・64・64	
+56	Egger Land (Japan)	ok	よし	標準	2	2	0	8	0	0	131・131・230・230	
+63	Exciting Billiard (Japan)	ok	よし	選ぶ	54	54	0	0	0	0	177・177・713・713	
+69	Famicom Grand Prix II - 3D Hot Rally (Japan) (DV 8) (Disk Writer) (Famicom 3D System)	ok	よし	標準	38	38	0	0	0	0	3・3・432・432	
+73	Famicom Tantei Club Part II - Ushiro ni Tatsu Shoujo (Japan)	ok	よし	左右と A	43	43	0	323	0	0	383・383・225・225	
+75	Famimaga Disk Vol. 2 - Panic Space (Japan) (Disk Writer)	ok	よし	右へ進む	29	29	0	1	0	0	98・98・7・7	
+76	Famimaga Disk Vol. 3 - All 1 (Japan) (Disk Writer)	ok	よし	標準	271	271	0	527	0	17	98・98・289・289	
+77	Famimaga Disk Vol. 4 - Clox (Japan) (Disk Writer)	ok	よし	SELECT 多め	74	74	0	2621	0	0	970・970・1528・1528	
+78	Famimaga Disk Vol. 5 - Puyo Puyo (Japan) (Disk Writer)	ok	よし	左右と A	38	38	0	4469	0	0	150・163・107・107	
+81	Fire Bam (Japan)	ok	よし	標準	3	3	0	0	0	0	79・79・32・32	
+96	German Tanteidan MarinGumi - Maruhi Jigomar Sousa File (Japan)	ok	よし	標準	383	383	0	0	0	0	1・1・458・458	
+116	Idol Hotline - Nakayama Miho no Tokimeki High School (Japan) (DV 13) (Disk Writer)	ok	よし	標準	31	31	0	1179	0	26	77・77・190・190	
+117	Igo - Kyuu Roban Taikyoku (Japan)	ok	よし	START 少なめ	88	88	0	0	0	0	413・413・59・59	
+118	Ishidou (Japan) (Disk Writer)	ok	よし	右へ進む・面替えを遅く	1	1	0	0	0	0	655・655・96・96	
+128	Kiki Kaikai - Dotou Hen (Japan) (Rev 1) (Disk Writer)	ok	よし	ゆっくり	63	63	0	0	0	0	4・4・305・305	
+136	Konamic Tennis (Japan)	ok	よし	標準	49	49	0	0	0	0	184・184・729・729	
+144	Lutter (Japan) (Disk Writer)	ok	よし	標準	2679	2679	14	37488	14	7403	1・1・733・902	
+154	Michael English Daibouken (Japan)	ok	よし	右へ進む	9	9	0	0	0	4	2・2・7・6	
+172	Otocky (Japan)	ok	よし	SELECT 多め	9	9	0	0	0	0	2450・2450・943・943	
+180	Professional Mahjong Gokuu (Japan)	ok	よし	標準・面替えを遅く	24	24	0	25595	0	0	175・193・38・38	
+183	Puzzle Boys (Japan) (Disk Writer)	ok	よし	選ぶ	25	25	0	3	0	0	52・52・36・36	
+188	Risa no Yousei Densetsu (Japan)	ok	よし	選ぶ	49	49	0	2	0	0	1019・1019・112・112	
+209	Super Boy Allan (Japan)	ok	よし	右へ進む	4	4	0	0	0	0	2・2・1740・1740	
+215	Tanigawa Kouji no Shougi Shinan II - Meijin e no Michi - Shinban Tsumeshougi - Tsugi no Itte (Japan)	ok	よし	標準	1454	1454	0	0	0	0	110・110・196・196	
+216	Tantei Jinguuji Saburou - Kiken na Futari (Japan)	ok	よし	標準	36	36	0	0	0	0	1・1・134・134	
+217	Tantei Jinguuji Saburou - Shinjuku Chuuou Kouen Satsujin Jiken (Japan) (Rev 1) (Disk Writer)	ok	よし	標準	14	14	0	0	0	0	1・1・26・26	
+225	Topple Zip (Japan)	ok	よし	標準	9	9	0	15	0	0	1565・1565・1564・1564	

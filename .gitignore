@@ -1,0 +1,18 @@
+# 組み立てた BIOS（build.cmd の出力先）
+out/
+*.rom
+*.sym
+*.lst
+*.free
+# MAME で使う時の BIOS の名前
+rp2c33-01.bin
+rp2c33a-01a.bin
+# ゲームのディスクイメージとセーブデータ
+*.fds
+*.sav
+*.srm
+*.ips
+# パソコンごとの設定（書き方は tools/local_settings.py）
+tools/local_settings.json
+# Python のキャッシュ
+__pycache__/
