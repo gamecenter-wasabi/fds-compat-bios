@@ -96,7 +96,7 @@ The original BIOS was analyzed to write a specification of its behavior, and new
 - 「Aめんを いれてください ERROR 07」: Please insert side A. A low buzzer (an original sound) plays five times on any error. Wait about 3 seconds, then eject the disk and insert the correct side.
 
 **Notes**
-- For emulators only. It has not been tested on real hardware.
+- For emulators only; not intended for real hardware.
 - 245 games were run in FCEUmm and Mesen with scripted input for about 50 to 100 seconds each. Three games were taken to the ending by changing memory values to skip some sections. Normal play from start to finish has not been verified, so please back up your disk images and save data.
 - No games or original BIOS files are included.
 - Known issue: if you eject and reinsert the disk within 1/60 second during startup, loading may begin up to 37 frames (about 0.6 second) earlier or later than with the original BIOS. Loading still starts. (Gaps of two frames or longer were tested with four games, and all of them loaded correctly.)
