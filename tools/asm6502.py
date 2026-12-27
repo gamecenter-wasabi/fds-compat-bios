@@ -28,6 +28,8 @@ r"""6502 アセンブラー（ディスクシステムの自作 BIOS 用。Pytho
                                 （繰り返し呼ぶマクロの中のラベルは .loop\@: と書く）
   .at $E1F5              そこまで進める。飛ばした所は「空き」。通り過ぎていたらエラー
   .segment 名前 / .endsegment   どこに置いてもよい処理。空きに自動で詰める（分割しない）
+  .onepage 始め, 終わり  自由な区画の中に書く。始めのラベルから終わりのラベルまでを、同じ 256 バイトのページに置く
+                         （ページをまたぐ分岐と表の読みは 1 サイクル延びるので、長さを数えた処理に付ける）
   .gapfill 値            空きを埋める値（1 回だけ。書かなければ $FF）
   .nofall                「ここへは流れて来ない」の印（バイトは出さない）。いつも成り立つ分岐や、
                          戻って来ない JSR で処理を終える時に、すぐ後ろに書くと注意が出なくなる
@@ -55,6 +57,7 @@ ROM_SIZE = 8192             # BIOS の大きさ（8KB）
 ROM_END = ROM_START + ROM_SIZE   # 最後の番地の次（$10000）
 DEFAULT_FILL = 0xFF         # 空きを埋める値。.gapfill が無い時に使う（消した ROM と同じ値）
 PACK_TRIES = 60             # 自由な区画が大きい順では入り切らない時に、焼きなまし法でやり直す回数の上限
+PACK_SHUFFLES = 300         # 入り切った分け方で .onepage を守れない時に、空きの中の並べ順を変えてみる回数
 PACK_STEPS = 400000         # 焼きなまし法の 1 回で、区画を動かしてみる数（1 回は 0.3 秒ほど）
 MAX_MACRO_DEPTH = 32        # マクロがマクロを呼ぶ深さの上限。自分を呼び続けるマクロを止めるため
 
@@ -115,7 +118,7 @@ ADDRESS_FORMS = dict(addr=("zp", "abs"), addrx=("zpx", "absx"), addry=("zpy", "a
 STOPPERS = {"JMP", "RTS", "RTI", "BRK"}
 
 DIRECTIVES = {"include", "db", "dw", "ds", "if", "else", "endif", "macro", "endm",
-              "at", "segment", "endsegment", "gapfill", "nofall"}
+              "at", "segment", "endsegment", "gapfill", "nofall", "onepage"}
 # 行に単独で書く物。ラベルを同じ行に付けると、ラベルの番地が「進める前」か「後」か読み違えるので断る
 ALONE = {"include", "if", "else", "endif", "macro", "endm", "at", "segment", "endsegment", "gapfill"}
 
@@ -176,10 +179,15 @@ class Item:
 
 class Segment:
     """「どこに置いてもよい処理」1 つ。base は置き場所が決まった時に入る。"""
-    __slots__ = ("name", "loc", "items", "size", "base")
+    __slots__ = ("name", "loc", "items", "size", "base", "pages")
 
     def __init__(self, name, loc):
         self.name, self.loc, self.items, self.size, self.base = name, loc, [], 0, 0
+        self.pages = []         # .onepage の指定。読んだ時は（場所, 式, 式）、pack() で（始めの位置, 終わりの位置）に替える
+
+    def one_page(self, base):
+        """この番地に置いた時に、.onepage の指定が全部守られるか。"""
+        return all((base + a) >> 8 == (base + b) >> 8 for a, b in self.pages)
 
 
 class Result:
@@ -732,6 +740,15 @@ class Assembler:
             raise Problem(f".gapfill が 2 回ある（最初は {self.fill_item[0]}）")
         self.fill_item = (loc, parse_expr(tokenize(rest), self.parent))
 
+    def do_onepage(self, rest, loc, items):
+        """「この 2 つのラベルの間は同じページに置く」の指定を、今の区画に覚えておく。守るのは pack()。"""
+        if not self.segment:
+            raise Problem(".onepage は自由な区画（.segment）の中で使う")
+        trees = [parse_expr(g, self.parent) for g in split_commas(tokenize(rest))]
+        if len(trees) != 2 or any(t[0] != "sym" for t in trees):
+            raise Problem(".onepage 始めのラベル, 終わりのラベル の形で書く")
+        self.segment.pages.append((loc, *trees))
+
     def do_nofall(self, rest, loc, items):
         """「ここへは流れて来ない」の印を置く。check_fall() が見るだけで、バイトは出さない。"""
         if rest:
@@ -1063,6 +1080,16 @@ class Assembler:
                 self.error(segment.loc, f"自由な区画 {segment.name} に中身が無く、ラベルの場所が決められない")
             self.check_fall(segment.items, f"自由な区画 {segment.name} の終わり")
             self.note_hollow(segment.items)
+            inside = {i.name: i.offset for i in segment.items if i.kind == "label"}
+            pages = []
+            for loc, start, end in segment.pages:
+                if start[1] not in inside or end[1] not in inside:
+                    self.error(loc, f".onepage のラベルが、自由な区画 {segment.name} の中に無い")
+                elif not 0 <= inside[end[1]] - inside[start[1]] < 256:
+                    self.error(loc, ".onepage の範囲が、1 ページ（256 バイト）に入らないか、順番が逆")
+                else:
+                    pages.append((inside[start[1]], inside[end[1]]))
+            segment.pages = pages
         order = sorted((s for s in self.segments if s.size), key=lambda s: (-s.size, s.name))
 
         def put(order):
@@ -1079,6 +1106,25 @@ class Assembler:
                 best[1] -= segment.size
             return placed, rest, left
 
+        def kept(placed):
+            """この置き方で、全部の .onepage が守られるか。"""
+            return all(segment.one_page(base) for segment, base in placed)
+
+        def settle(home, dice):
+            """分け方（区画 → 空きの番号）のとおりに並べる。.onepage を守れるまで、空きの中の並べ順を変えてみる。
+            返す物：put と同じ形。守れる順が見つからなければ None"""
+            pairs = list(zip(order, home))
+            for _ in range(PACK_SHUFFLES):
+                rest, placed = [list(g) for g in gaps], []
+                for segment, k in pairs:
+                    placed.append((segment, rest[k][0]))
+                    rest[k][0] += segment.size
+                    rest[k][1] -= segment.size
+                if kept(placed):
+                    return placed, rest, []
+                dice.shuffle(pairs)
+            return None
+
         def anneal(dice):
             """焼きなまし法：どの区画をどの空きに入れるかをでたらめに変えていき、はみ出しの合計が 0 になる分け方を探す。
             始めは悪くなる変え方も時々受け入れ、だんだん受け入れなくする（途中の良くない分け方で止まらないように）。
@@ -1088,6 +1134,13 @@ class Assembler:
             used = [0] * len(room)
             used[home[0]] = sum(size)
             excess = sum(size) - max(room)                   # はみ出しの合計
+            if excess <= 0:                                  # 1 つの空きに全部入る（.onepage のために並べ直しに来た時だけ）
+                done = settle(home, dice)
+                if done:
+                    return done
+                excess = 0
+            if len(room) == 1:                               # 動かせる先が無い
+                return None
             for step in range(PACK_STEPS):
                 heat = 12 * (1 - step / PACK_STEPS) ** 2 + 0.15      # 受け入れやすさ（バイト）。試して、よく見つかった値
                 one, two = dice.randrange(len(order)), None
@@ -1111,16 +1164,11 @@ class Assembler:
                     home[two] = old
                 excess += change
                 if excess == 0:
-                    rest, placed = [list(g) for g in gaps], []
-                    for segment, k in zip(order, home):
-                        placed.append((segment, rest[k][0]))
-                        rest[k][0] += segment.size
-                        rest[k][1] -= segment.size
-                    return placed, rest, []
+                    return settle(home, dice)
             return None
 
         first = result = put(order)
-        if first[2] and sum(s.size for s in order) <= sum(g[1] for g in gaps):
+        if (first[2] or not kept(first[0])) and sum(s.size for s in order) <= sum(g[1] for g in gaps):
             dice = random.Random(0)
             for _ in range(PACK_TRIES):
                 result = anneal(dice)
@@ -1131,6 +1179,8 @@ class Assembler:
         placed, rest, left = result
         for segment, base in placed:
             segment.base = base
+            if not left and not segment.one_page(base):
+                self.error(segment.loc, f"自由な区画 {segment.name} の .onepage を守れる置き方が見つからない")
         gaps[:] = [g for g in rest if g[1]]
         biggest = max((g[1] for g in gaps), default=0)
         for segment in left:

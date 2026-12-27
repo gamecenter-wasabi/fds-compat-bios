@@ -25,7 +25,7 @@
 ; この真ん中あたりで、FCEUmm でも、測った条件で渡す時刻が本物に合う数を選んだ（3 で割った余りが効く。下の BOOT_PAD_* の説明）。
 BOOT_PREP_TARGET = 163646
 ; 用意の段のうち、ScreenInit と最後の待ちのほかにかかるサイクル（BootCold の頭から、最初の VINTWait に入るまで。ディスクが有る時の測った値）
-BOOT_PREP_FIXED = 42177
+BOOT_PREP_FIXED = 42174
 
 ; 読み込みの前：最後の NMI の入口（$E18B）から JSR LoadFiles の始まりまで 1,156 サイクル（設計.md 7.1 の段 5）。
 ; 内訳：VINTWait の戻り 56 ＋ SetScroll 37 ＋ 待ち 1,063。
@@ -228,7 +228,6 @@ BootCold:
         STA BOOT_SLOW2
         LDA #BOOT_FRAMES                ; 残りの周の数＝52
         STA BOOT_LEFT
-        JSR BootDiskCheck               ; ディスクが有るかを先に調べる（1 周目の ScreenFrame が見る）
         ; 文字の絵 41 枚（328 バイト）を、白黒を反転して RAM に作る。X は 0 から 255 まで。
         ; 1 回に 2 か所（頭からと、72 バイト後ろから）を作るので、256 回で 0〜327 の全部が埋まる（72〜255 は 2 度書く）。
 .font:  LDA Font,X
@@ -259,7 +258,8 @@ BootCold:
         ; 時刻を合わせる待ち。自作の用意は本物より速いので、待たないと 1 周目が早く来る。
         ; ScreenInit の長さが変わっても（SCREEN_INIT_TIME を直せば）、最初の VINTWait に入る時刻はいつも同じになる
         BOOT_WAIT BOOT_PREP_TARGET - BOOT_PREP_FIXED - SCREEN_INIT_TIME
-        LDA DISK_ABSENT                 ; 3
+        JSR BootDiskCheck               ; 24。ディスクが有るか（1 周目の ScreenFrame も、この結果を見る）。用意の段の終わりで調べるのは、
+                                        ;   用意の途中で抜かれた時に、起動の画面を 1 フレーム見せてしまわないため
         BEQ BootFrame                   ; 3
         JSR VINTWait                    ; ディスクが無い：起動の画面を 1 度も見せずに、すぐ待機画面へ移る。下の周の、画面を出す所を
         JMP BootFrame.tick              ;   飛ばして入り、数えと乱数だけを同じように進める（飛ばさないと、起動の画面が 1 フレーム見える）

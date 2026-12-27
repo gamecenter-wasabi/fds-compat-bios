@@ -376,6 +376,22 @@ class Placement(Base):
         segments = [f".segment t{i}_\n.ds {n - 1},{i}\nRTS\n.endsegment\n" for i, n in enumerate((7, 3, 3, 3, 3), 1)]
         self.assertEqual(self.build(fixed + "".join(segments)).free, [])
 
+    def test_onepage(self):
+        """ページをまたぐ置き方になる時は、空きの中の並べ順を変えて避ける。避けられない時と、書き方の間違いはエラー。"""
+        # $E0F0 からの空き 32 に 20 と 12 を入れる。大きい順に置くと、g〜h が $E0F9〜$E102 でページをまたぐ。逆の順なら $E105〜$E10E
+        fixed = ".ds 239,$EA\nRTS\n.at $E110\n.ds " + str(0x2000 - 0x110) + "\n"
+        big = ".segment big\n{}f: .ds 9,1\ng: .ds 9,2\nh: .db 3\nRTS\n.endsegment\n"
+        small = ".segment small\n.ds 11,4\nRTS\n.endsegment\n"
+        self.assertEqual(self.build(fixed + big.format("") + small).labels["g"], 0xE0F9)
+        r = self.build(fixed + big.format(".onepage g, h\n") + small)
+        self.assertEqual((r.labels["g"], r.labels["h"], r.free), (0xE105, 0xE10E, []))
+        for text in (fixed + big.format(".onepage f, h\n") + small,        # どちらの順でもまたぐ
+                     fixed + big.format(".onepage h, g\n") + small,        # 順番が逆
+                     fixed + big.format(".onepage g\n") + small,           # ラベルが 1 つ
+                     ".onepage a, b\na: NOP\nb: RTS"):                    # 自由な区画の外
+            with self.assertRaises(AsmError):
+                self.build(text)
+
     def test_segment_labels_move_together(self):
         r = self.build(".ds 256,$EA\nJMP f\n.at $FFFA\n.ds 6\n.segment s\nBNE f\nf: .l: LDA t,X\nBNE .l\nRTS\nt: .dw f, *\n.endsegment")
         base = 0xE103

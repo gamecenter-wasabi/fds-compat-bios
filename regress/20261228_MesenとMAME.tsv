@@ -1,0 +1,246 @@
+番号	題	Mesen：画面の違うフレーム数（1,001〜3,000）	MAME：画面の違うフレーム数（1,004〜3,000。4 フレームごとに 500 回見た）
+1	Adian no Tsue (Japan)	1	0
+2	Ai Senshi Nicol (Japan)	0	0
+3	Aki to Tsukasa no Fushigi no Kabe (Japan) (Unl)	0	0
+4	Akumajou Dracula (Japan) (Rev 2) (Disk Writer)	0	0
+5	Akuu Senki Raijin (Japan) (Disk Writer)	1	1
+6	Apple Town Monogatari - Little Computer People (Japan)	0	0
+7	Armana no Kiseki (Japan)	0	0
+8	Aspic - Majaou no Noroi (Japan)	0	0
+9	Backgammon (Japan)	0	0
+10	Bakutoushi Patton-kun (Japan)	0	0
+11	Baseball (Japan)	1	0
+12	Big Challenge! Dogfight Spirit (Japan)	1	1
+13	Big Challenge! Go! Go! Bowling (Japan)	0	0
+14	Big Challenge! Gun Fighter (Japan)	0	0
+15	Big Challenge! Juudou Senshuken (Japan)	1	0
+16	Bio Miracle Bokutte Upa (Japan)	0	0
+17	Bishoujo Alien Battle (Japan) (Unl)	0	0
+18	Bishoujo Control (Japan) (Unl)	0	0
+19	Bishoujo Hanafuda Club Vol.1 - Oichokabu Hen (Japan) (Unl)	0	0
+20	Bishoujo Hanafuda Club Vol.2 - Koikoi Bakappana Hen (Japan) (Unl)	0	0
+21	Bishoujo Kachinuki Renju - Gomoku Narabe (Japan) (Unl)	0	498（本物でも ERR.20 で起動しない）
+22	Bishoujo Mahjong Club (Japan) (Unl)	0	0
+23	Bishoujo Sexy Derby (Japan) (Unl)	0	0
+24	Bishoujo Sexy Puzzle (Japan) (Unl)	0	0
+25	Bishoujo Sexy Slot (Japan) (Unl)	0	0
+26	Bishoujo Shashinkan - Moving School (Japan) (Unl)	0	0
+27	Bishoujo Shashinkan - Studio Cut (Japan) (Unl)	0	0
+28	Bodyconquest I - Abakareshi Musumetachi (Japan) (Unl)	0	0
+29	Bomberman (Japan) (Disk Writer)	0	445
+30	Breeder (Japan)	0	0
+31	Bubble Bobble (Japan)	0	0
+32	BurgerTime (Japan) (Disk Writer)	0	65
+33	Casino de Pink (Japan) (Unl) [b]	0	0
+34	Chitei Tairiku Ordola (Japan)	0	0
+35	Cleopatra no Mahou (Japan)	1	0
+36	Clu Clu Land (Japan) (En) (Disk Writer)	0	0
+37	Cocona World (Japan)	0	0
+38	Comic Sakka Series Touma Senki #1 - Mashoujo Gakuen Evil (Japan) (Unl)	0	0
+39	Comic Sakka Series Touma Senki #2 - Mermaid no Gyakushuu (Japan) (Unl)	0	0
+40	Comic Sakka Series Touma Senki #3 - Ryuujin Sensei Kikiippatsu (Japan) (Unl)	0	0
+41	Comic Sakka Series Touma Senki #4 - Tenkuu Ryuumaou Fukkatsu (Japan) (Unl)	0	0
+42	Comic Sakka Series Touma Senki #5 - Youjuu Rudo no Chousen (Japan) (Unl)	0	0
+43	Dandy - Zeuon no Fukkatsu (Japan)	0	0（本物でも画面が変わらない）
+44	Date de Blackjack (Japan) (Unl)	0	0
+45	Dead Zone (Japan)	0	0
+46	Dig Dug (Japan) (Disk Writer)	0	0
+47	Dig Dug II (Japan) (Disk Writer)	0	0
+48	Dirty Pair - Project Eden (Japan) (Rev 1) (Disk Writer)	0	0
+49	Donkey Kong (Japan) (Disk Writer)	0	76
+50	Donkey Kong Jr. (Japan) (Disk Writer)	0	325
+51	Doremikko (Japan)	0	0
+52	Dot E Creator Contest (Japan)	0	0
+53	Dr. Chaos - Jigoku no Tobira (Japan)	0	0
+54	Dracula II - Noroi no Fuuin (Japan)	0	0
+55	Druid - Kyoufu no Tobira (Japan)	0	0
+56	Egger Land (Japan)	0	0
+57	Egger Land - Souzou e no Tabidachi (Japan) (Disk Writer)	0	2
+58	Electrician (Japan)	0	0
+59	Emi-chan no Moero Yakyuuken! (Japan) (Unl)	0	0
+60	Esper Dream (Japan) (Rev 1) (Disk Writer)	0	0
+61	Exciting Baseball (Japan)	0	0
+62	Exciting Basket (Japan)	0	0
+63	Exciting Billiard (Japan)	0	0
+64	Exciting Soccer - Konami Cup (Japan)	0	150
+65	Fairy Pinball - Yousei Tachi no Pinball (Japan) (Unl)	0	0（本物でも映らない）
+66	Fairytale (Japan)	0	0
+67	Falsion (Japan)	0	0
+68	Famicom Grand Prix - F1 Race (Japan) (DV 1) (Disk Writer)	0	0
+69	Famicom Grand Prix II - 3D Hot Rally (Japan) (DV 8) (Disk Writer) (Famicom 3D System)	0	1
+70	Famicom Mukashibanashi - Shin Onigashima (Japan)	0	0
+71	Famicom Mukashibanashi - Yuuyuuki (Japan)	0	0
+72	Famicom Tantei Club - Kieta Koukeisha (Japan)	0	0
+73	Famicom Tantei Club Part II - Ushiro ni Tatsu Shoujo (Japan)	0	11
+74	Famimaga Disk Vol. 1 - Hong Kong (Japan)	0	0
+75	Famimaga Disk Vol. 2 - Panic Space (Japan) (Disk Writer)	0	0
+76	Famimaga Disk Vol. 3 - All 1 (Japan) (Disk Writer)	0	7
+77	Famimaga Disk Vol. 4 - Clox (Japan) (Disk Writer)	0	126
+78	Famimaga Disk Vol. 5 - Puyo Puyo (Japan) (Disk Writer)	0	0
+79	Famimaga Disk Vol. 6 - Janken Disk Jou (Japan) (Disk Writer)	0	0
+80	Final Command - Akai Yousai (Japan)	0	0
+81	Fire Bam (Japan)	0	0
+82	Fire Rock (Japan)	0	0
+83	Fruits Mahjong 1 Dai H Taikai (Japan) (Unl)	0	0
+84	Fruits Mahjong 2 Tokimeki Gals (Japan) (Unl)	0	0
+85	Fruits Mahjong 2 Yonin to Dai H Taikai (Japan) (Unl)	0	0
+86	Fruits Mahjong 3 Tottemo H na Gogo (Japan) (Unl)	0	0
+87	Fruits Mahjong 3 Yonin no Tenshi Tachi (Japan) (Unl)	0	0
+88	Fruits Mahjong 4 Bishoujo Connection (Japan) (Unl)	0	0
+89	Fruits Mahjong 4 Daitan H na Hirusagari (Japan) (Unl)	0	0
+90	Fuuun Shourin Ken (Japan)	0	0
+91	Fuuun Shourin Ken - Ankoku no Maou (Japan) (Famicom 3D System)	0	0
+92	Galaga (Japan) (Disk Writer)	0	0
+93	Galaxian (Japan) (Disk Writer)	0	0
+94	Gall Force - Eternal Story (Japan)	0	0
+95	Game no Tatsujin - Money Wars (Japan) (Unl)	0	0
+96	German Tanteidan MarinGumi - Maruhi Jigomar Sousa File (Japan)	0	0
+97	Ginga Denshou - Galaxy Odyssey (Japan)	0	0
+98	Gokuraku Yuugi - Game Tengoku (Japan)	1	1
+99	Golf (Japan) (Rev 1)	0	1
+100	Golf - Japan Course (Japan) (DV 2)	0	0
+101	Golf - US Course (Japan) (DV 2) (Disk Writer)	0	0
+102	Golf, The - Bishoujo Classic (Japan) (Unl)	0	0
+103	Goonies (Japan) (Disk Writer)	0	0
+104	Green Beret (Japan)	0	0
+105	Gun.Smoke (Japan)	0	0
+106	Gyruss (Japan)	0	204
+107	Halley Wars (Japan)	0	0
+108	Hao-kun no Fushigi na Tabi (Japan)	0	0
+109	Hayama Reiko no Date de Blackjack (Japan) (Unl)	0	0
+110	Hikari Shinwa - Palthena no Kagami (Japan) (Rev 1)	0	0
+111	Hikaru Genji - Roller Panic (Japan)	0	0
+112	I Am a Teacher - Super Mario no Sweater (Japan)	0	0
+113	I Am a Teacher - Teami no Kiso (Japan)	0	0
+114	Ice Climber (Japan) (Disk Writer)	0	0
+115	Ice Hockey (Japan)	0	0
+116	Idol Hotline - Nakayama Miho no Tokimeki High School (Japan) (DV 13) (Disk Writer)	0	0
+117	Igo - Kyuu Roban Taikyoku (Japan)	0	0
+118	Ishidou (Japan) (Disk Writer)	0	0
+119	Jikai Shounen Met Mag (Japan)	0	0
+120	Kaettekita Mario Bros. (Japan) (Disk Writer)	0	0
+121	Kalin no Tsurugi (Japan)	0	0
+122	Kamen Rider Black - Taiketsu Shadow Moon (Japan)	0	0
+123	Karate Champ (Japan)	0	0
+124	Kattobi! Douji (Japan)	0	0
+125	Kick Challenger - Air Foot - Yasai no Kuni no Ashi Senshi (Japan)	0	1
+126	Kick and Run (Japan)	0	0
+127	Kieta Princess (Japan)	0	0
+128	Kiki Kaikai - Dotou Hen (Japan) (Rev 1) (Disk Writer)	0	0
+129	Kind Gal's (Japan) (Unl)	0	0
+130	Kinnikuman - Kinnikusei Oui Soudatsusen (Japan) (Rev 1) (Disk Writer)	0	0
+131	Knight Lore - Majou no Ookami Otoko (Japan)	0	0
+132	Knight Move (Japan) (Rev 1) (Disk Writer)	0	0
+133	Kobayashi Hitomi Shocking Tennis (Japan) (Unl)	0	0
+134	Kobayashi Hitomi no Hold Up (Japan) (Unl)	0	0
+135	Konamic Ice Hockey (Japan)	0	0
+136	Konamic Tennis (Japan)	0	0
+137	Koneko Monogatari - The Adventures of Chatran (Japan)	5	0（本物でも画面が変わらない）
+138	Link no Bouken - The Legend of Zelda 2 (Japan) (Rev 1) (Collector's Edition)	0	0
+139	Lipstick #1 - Lolita Hen (Japan) (Unl)	0	0
+140	Lipstick #2 - Joshi Gakusei Hen (Japan) (Unl)	0	0
+141	Lipstick #3 - OL Hen (Japan) (Unl)	0	0
+142	Lipstick #4 - Hakui no Tenshi Hen (Japan) (Unl)	0	0
+143	Lipstick #5 - Stewardess Hen (Japan) (Unl)	0	0
+144	Lutter (Japan) (Disk Writer)	20	1
+145	Madou Senki - Deep Dungeon (Japan) (Rev 1)	0	0
+146	Maerchen Veil (Japan)	1	1
+147	Magma Project - Hacker (Japan)	0	0
+148	Mahjong (Japan)	0	0
+149	Mahjong Goraku - Bishoujo Meijinsen (Japan) (Unl)	1	0
+150	Mahjong Kazoku (Japan)	0	0
+151	Matou no Houkai - The Hero of Babel (Japan)	0	0
+152	Meikyuu Jiin Dababa (Japan)	0	0
+153	Metroid (Japan) (Rev 3)	0	0
+154	Michael English Daibouken (Japan)	0	0（本物でも画面が変わらない）
+155	Moero TwinBee - Cinnamon Hakase wo Sukue! (Japan) (Rev 1)	0	0
+156	Monitor Puzzle Kineko, The - Kinetic Connection (Japan)	0	0
+157	Monitor Puzzle Kineko, The - Kinetic Connection II (Japan) (Disk Writer)	0	0
+158	Monty on the Run - Monty no Doki Doki Dai Dassou (Japan)	0	0
+159	Moonball Magic (Japan) (Disk Writer)	1	0
+160	NESert Golfing (World) (Aftermarket) (Unl)	0	0
+161	Namida no Soukoban Special (Japan)	0	0
+162	Nankin no Adventure (Japan) (Disk Writer)	0	0
+163	Nazo no Kabe - Block Kuzushi (Japan)	0	0
+164	Nazo no Murasamejou (Japan)	0	0
+165	Nazoler Land - Dainigou (Japan)	0	0
+166	Nazoler Land - Daisangou (Japan)	0	0
+167	Nazoler Land - Soukangou (Japan)	103	51
+168	Nazoler Land Special!! - Quiz Ou wo Sagase (Japan)	0	0
+169	Neunzehn - 19 (Japan)	0	0
+170	Omoikkiri Tanteidan HaadoGumi - Matenrou no Chousenjou (Japan)	0	0
+171	Othello (Japan) (DV 3, 5) (Disk Writer)	0	0
+172	Otocky (Japan)	0	0
+173	Pac-Man (Japan) (Disk Writer)	0	0
+174	Pachicom (Japan) (Disk Writer)	0	0
+175	Pachinko Grand Prix (Japan)	0	0
+176	Patlabor - The Mobile Police - Daini Shoutai Shutsudou seyo! (Japan) (Disk Writer)	0	0
+177	Pinball (Japan) (Disk Writer)	0	0
+178	Pro Golfer Saru - Kage no Tournament (Japan)	0	113
+179	Pro Wres (Japan) (En)	0	0
+180	Professional Mahjong Gokuu (Japan)	0	0
+181	Pulsar no Hikari - Space Wars Simulation (Japan)	0	0
+182	Putt Putt Golf (Japan)	0	122
+183	Puzzle Boys (Japan) (Disk Writer)	0	0
+184	Radical Bomber!! Jirai-kun (Japan) (Disk Writer)	0	0
+185	Reflect World (Japan)	0	0
+186	Relics - Ankoku Yousai (Japan)	0	0
+187	Replicart (Japan)	0	0
+188	Risa no Yousei Densetsu (Japan)	0	0
+189	Roger Rabbit (Japan)	0	0
+190	SD Gundam World - Gachapon Senshi - Scramble Wars (Japan) (Rev 1)	0	0
+191	SD Gundam World - Gachapon Senshi - Scramble Wars - Map Collection (Japan) (Disk Writer)	0	0
+192	Sailor Fuku Bishoujo Zukan Vol. 1 (Japan) (Unl)	0（本物でも画面が変わらない）	0（本物でも画面が変わらない）
+193	Sailor Fuku Bishoujo Zukan Vol. 2 (Japan) (Unl)	0	0
+194	Sailor Fuku Bishoujo Zukan Vol. 3 (Japan) (Unl)	0	0
+195	Sailor Fuku Bishoujo Zukan Vol. 4 (Japan) (Unl)	0	0
+196	Sailor Fuku Bishoujo Zukan Vol. 5 (Japan) (Unl)	0	0
+197	Sailor Fuku Bishoujo Zukan Vol. 6 (Japan) (Unl)	0	0
+198	Samurai Sword (Japan)	0	1
+199	Santa Claus no Takarabako (Japan)	0	0
+200	Section-Z (Japan)	1	0
+201	Seiken Psychocalibur - Majuu no Mori Densetsu (Japan)	0	0
+202	Sexy Invaders (Japan) (Unl)	0	0
+203	Sexy Yakyuuken Adventure II - Gal's Dungeon Part II (Japan) (Unl)	0	0
+204	Silviana - Ai Ippai no Little Angel (Japan)	1	0（本物でも映らない）
+205	Smash Ping Pong (Japan)	0	0
+206	Soccer (Japan)	0	0
+207	Solomon no Kagi (Japan) (Disk Writer)	0	0
+208	Suishou no Dragon (Japan)	0	0
+209	Super Boy Allan (Japan)	0	0
+210	Super Lode Runner (Japan)	0	0
+211	Super Lode Runner II (Japan) (Disk Writer)	0	0
+212	Super Mario Bros. (Japan)	0	0
+213	Super Mario Bros. 2 (Japan) (En) (DV 2)	0	0
+214	Tama & Friends - Sanchoume Daibouken (Japan)	1	0
+215	Tanigawa Kouji no Shougi Shinan II - Meijin e no Michi - Shinban Tsumeshougi - Tsugi no Itte (Japan)	0	0
+216	Tantei Jinguuji Saburou - Kiken na Futari (Japan)	0	0
+217	Tantei Jinguuji Saburou - Shinjuku Chuuou Kouen Satsujin Jiken (Japan) (Rev 1) (Disk Writer)	0	0
+218	Tarot Uranai (Japan)	0	0
+219	Tennis (Japan)	0	0
+220	Tenshitachi no Houkago (Japan) (Unl)	0	314
+221	Time Twist - Rekishi no Katasumi de... (Japan)	0	0
+222	Titanic Mystery - Ao no Senritsu (Japan)	0	0
+223	Tobidase Daisakusen (Japan) (Famicom 3D System)	1	0
+224	Tooyama no Kinsan Space Chou - Mr. Gold (Japan)	0	0
+225	Topple Zip (Japan)	0	0
+226	Transformers - The Headmasters (Japan)	0	0
+227	TwinBee (Japan) (Disk Writer)	0	0
+228	Ultraman - Kaijuu Teikoku no Gyakushuu (Japan) (Disk Writer)	0	0
+229	Ultraman 2 - Shutsugeki Katokutai (Japan)	0	0
+230	Ultraman Club - Chikyuu Dakkan Sakusen (Japan) (Rev 1)	0	60
+231	Volleyball (Japan)	0	0
+232	Vs. Excitebike (Japan) (En)	0	0
+233	Wardner no Mori (Japan)	0	0
+234	Winter Games (Japan)	350	0
+235	Wrecking Crew (Japan) (Disk Writer)	0	0
+236	Xevious (Japan) (Disk Writer)	0	0
+237	Yakyuuken Part II - Gal's Dungeon (Japan) (Unl)	0	0
+238	Youkai Yashiki (Japan)	0	0
+239	Yume Koujou - Doki Doki Panic (Japan) (DV 2)	0	0
+240	Yuu Maze (Japan)	0	0
+241	Yuushi no Monshou - Deep Dungeon (Japan) (Rev 1) (Disk Writer)	0	0
+242	Zanac (Japan)	0	0
+243	Zatsugaku Olympic Quiz - Watanabe Wataru Hen (Japan) (Unl)	0	0
+244	Zatsugaku Olympic Quiz Part II (Japan) (Unl)	0	0
+245	Zelda no Densetsu - The Hyrule Fantasy (Japan) (Collector's Edition)	0	0

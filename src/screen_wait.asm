@@ -7,13 +7,13 @@
 ;   ディスクが入ったら、曲を止めて起動の画面（screen.asm）を作り直し、元の流れへ戻る。
 ; 来る所：NextBootFrame（screen.asm）が、ディスクが無いと分かった周に JMP で来る（WaitScene）。戻る先は ScreenFrame を呼んだ所。
 ; 絵と曲のデータ：screen_wait_art.asm（art/gen_wait.py が書く）。どれも自作。
-; 置く場所：決めない（.segment。空いている所へアセンブラーが置く）。この画面の長さは、ゲームへ渡す時刻に出ないため。ただし、絵を作る時間が
-;   フレームの境目を越えて変わったら、WAIT_BUILD_FRAMES を測り直す（乱数の数えがずれるため）。
+; 置く場所：決めない（.segment。空いている所へアセンブラーが置く）。この画面の長さは、ゲームへ渡す時刻に出ないため。過ぎたフレームは
+;   割り込みが数えるので、絵を作る時間が変わっても、乱数の数えはずれない（看板が降り始める時刻だけが変わる）。
 ;
 ; 時刻の決まり：
 ;   ・BootTick と Random は、画面を消して絵を作っている間の分も、過ぎたフレームの数だけ呼ぶ。
 ;     ゲームへ渡す時に残る数え（$80・$A1・$B1）と乱数（$60〜$7F）を、本物と同じにするため。
-;   ・ディスクが入った後の作り直しの 4 フレームも、BOOT_LEFT の 52 から引かれる（BootTick が引く）。読み込みの始まりは遅れない。
+;   ・ディスクが入った後の作り直しの 4 フレームも、BOOT_LEFT の 52 から引く（W_HAVE で）。読み込みの始まりは遅れない。
 ;   ・色は垂直帰線の間に書く（screen.asm の頭の「守る事」）。
 ; RAM：ゼロページの $10〜$5F（$27〜$2F は四角と言葉を書く処理の作業用、$5F は絵を送る処理の値）と、BootTick が減らす数え（$82・$83・$93・$81・$91・$A1・$B1・$A4・$A5）を使う。
 ;   後片付けは要らない（部分 boot が、読み込みの前に $10〜$5F と $81〜$F8 を片付ける。ただし $A1・$B1 は片付けない。本物でも猫と犬の役の数えに使われ、
@@ -39,12 +39,13 @@ W_POS           = $33           ; $33〜$35：次に読む音符の位置
 W_AGE           = $36           ; $36〜$38：音符が鳴り始めてからのフレーム。ビット 7＝休み
 W_REG           = $39           ; 音のレジスターの $4000 からの離れ
 W_TMP           = $3A
-W_COUNT         = $3B           ; 数え
 W_COLOR         = $3C           ; 看板の色の数え。点滅の間だけ 1 フレームに 1 増える。ビット 1・2 が色の番号（2 フレームごとに次の色）
 W_FLOOR         = $3D           ; 横線を書き終わるまでの残りのフレーム
 W_CLOCK         = $3E           ; 看板の言葉の点滅の数え
 W_TURN          = $1D           ; 次にスイッチを押すのは、0＝猫（点灯させる）、$10＝犬（消灯させる）
 W_STAR          = $1C           ; 次に色を替える星の、下書きの中の位置
+W_HAVE          = $1F           ; ディスクが入ってからのフレーム（見つけたフレームが 1、無い間は 0）。WaitIrq が数える
+W_DEBT          = $1D           ; 絵を作る間と作り直す間に過ぎて、まだ数えと乱数を進めていないフレーム（W_TURN と同じ番地。使う時が重ならない）
 W_PET           = $1E           ; 今スプライトを並べている方（0＝猫、$10＝犬）
 ; 猫と犬：1 匹に 16 バイト。X＝0 が猫（$3F〜$4E）、X＝$10 が犬（$4F〜$5E）。
 ; P_GONE から P_OAM までは、スプライトを並べる処理 UploadObject（input_obj.asm）が読む表の形そのまま。
@@ -79,9 +80,10 @@ WAIT_FALL       = 168           ; 看板が降りるフレーム数＝縦のス�
 WAIT_TILE       = KANA_FIRST+KANA_INSERT        ; 看板の部品を置く、背景の絵の番号（仮名 16 個のすぐ後ろ。64）
 WAIT_LINE1      = 10*8          ; 看板の言葉の上の行（段 10）
 WAIT_LINE2      = 12*8          ; 下の行（段 12）
-WAIT_BUILD_FRAMES = 17          ; 始めの帰線待ちと、絵を作る間に過ぎるフレーム数（シミュレーターで測った値。絵か処理を変えたら測り直す。
-                                ;   1 違うと、ゲームへ渡す時刻が 1 フレームずれる）
-WAIT_REMAKE_DELAY = 10          ; 起動の画面を作り直す前の待ち（Delayms の数。1 が 1,790 サイクル）。色を書く間を帰線に合わせる
+; 絵を作る間に、1 フレームに 1 回ディスクを調べるタイマー（WaitBlank・WaitIrq）
+WAIT_CHECK_AT   = 4393          ; タイマーを動かしてから、1 回目に調べるまでのサイクル。本物が調べる時刻（NMI から約 4,535 サイクル。2026-12-27 に測った）に合わせた値
+WAIT_CHECK_EVERY = 29779        ; 2 回目からの間隔−1。1 フレームは 29,780.67 サイクル
+WAIT_REMAKE_DELAY = 12          ; 起動の画面を作り直す前の待ち（Delayms の数。1 が 1,790 サイクル）。色を書く間を帰線に合わせる
 WAIT_FLASH_FIRST = 228          ; 始めの点滅の長さ（看板が降りる 168 フレームと、止まってからの 60 フレーム）。色を替えるのは、これより 1 回少ない
 ; 猫と犬の値（どれも、本物の仕組みを調べた数）
 PET_GROUND      = 184           ; 床に立った時の縦の位置（床の線は 208＝184＋24）
@@ -112,15 +114,28 @@ WaitScene:
         JSR BootDiskCheck       ; 1 つ前に調べた後で入れられていたら、この画面は作らない（電源のすぐ後に入れた時に、読み込みが遅れないように）
         BNE .build
         RTS
+
+.abort: JMP .remake             ; 絵を作る途中でディスクが入った（分岐では届かないので、ここを通る）
+
 .build:
-        JSR VINTWait            ; 帰線を待ってから消す。カードが動いている途中で抜かれた時に、画面が途中で切れて見えないように
-        JSR DisPFObj            ; 絵を置く間は画面を消す
+        LDA GAME_IRQ            ; タイマーの割り込みの行き先に使う $DFFE・$DFFF の、元の値を取っておく（最後に戻す。ゲームへ残さない）
+        PHA
+        LDA GAME_IRQ+1
+        PHA
+        LDA #0
+        STA W_HAVE
+        STA W_DEBT
+        JSR WaitBlank           ; 帰線を待ってから消す。カードが動いている途中で抜かれた時に、画面が途中で切れて見えないように
+        JSR BootAudio           ; ディスクを見つけた時の音の途中で抜かれたら、ここで止める
         JSR WaitDraw            ; 看板を $2000 の画面に（横線は、看板が止まってから書く）、猫と犬と星をスプライトの絵に置く
+        TAY                     ; 0＝絵を全部置いた、0 以外＝途中でやめた。W_HAVE を見直すと、その間に抜かれた時に、描きかけの絵のまま進んでしまう
         LDX #$40                ; $20〜$5F を 0 にする（絵を置く処理が作業用に使った後なので、ここでする）
         LDA #0
 .zero:  STA $1F,X
         DEX
         BNE .zero
+        TYA                     ; 絵を作っている途中で入れられていたら、残りは作らず、起動の画面の作り直しへ進む
+        BNE .abort
         JSR HideSprites
         LDX #STAR_OAM           ; 星 36 個を散らばらせる。背景の後ろ側なので、看板には隠れる
         STX W_STAR              ; 色を替えるのも、最初の星から。0 から始めると、作り直した時に、画面に残っている猫と犬の色を書き換えてしまう
@@ -138,8 +153,14 @@ WaitScene:
         INX
         INX
         BNE .star
-        LDA #WAIT_BUILD_FRAMES+1        ; 作る間に過ぎたフレームと、この後の色を書くフレームの分だけ、数えと乱数を進める
-        JSR WaitTicks
+        JSR WaitCatchUp         ; ここまでに過ぎたフレームの分だけ、数えと乱数を進める
+        BIT PPUSTATUS           ; 絵を作る間に立った帰線の印を消す（残っていると、次の VINTWait がすぐ戻る）
+        JSR VINTWait
+        JSR VramStructWrite     ; 色（帰線の間に書き終わる）と、続けて看板の辺・属性。まだ画面は消えている。看板と支えの色は、下で毎フレーム書く
+        .dw WaitPalette
+        JSR WaitSync            ; このフレームの分を調べ終わるまで待ち、タイマーを止めて、残りの数えと乱数を進める
+        LDA W_HAVE              ; 終わりの数フレームの間に入れられていたら、この画面は見せない
+        BNE .abort
         LDX #WaitInitEnd-WaitInit-2     ; 始めの値（0 でない物だけ）を、表の「番地・値」の組で入れる
 .init:  LDY WaitInit,X
         LDA WaitInit+1,X
@@ -148,12 +169,6 @@ WaitScene:
         DEX
         BPL .init
         JSR WaitLamp            ; 1 フレーム目の色を決めておく
-        BIT PPUSTATUS           ; 絵を作る間に立った帰線の印を消す（残っていると、次の VINTWait がすぐ戻る）
-        JSR VINTWait
-        JSR VramStructWrite     ; 色（帰線の間に書き終わる）と、続けて看板の辺・属性。まだ画面は消えている。看板と支えの色は、下で毎フレーム書く
-        .dw WaitPalette
-        LDA #BOOT_FRAMES        ; 上の WaitTicks が減らした残りの周を、52 に戻す。絵を作る間に入れられたディスクも、最初の
-        STA BOOT_LEFT           ;   BootDiskCheck で見つけた所から数える（戻さないと、差し込み音が鳴らず、読み込みが本物より早くなる）
 .frame: JSR VINTWait
         JSR SpriteDMA
         LDX #$3F                ; 看板・支え・ランプの色（$3F01〜$3F07）
@@ -192,16 +207,18 @@ WaitScene:
         LDA SCROLL_Y
         BEQ .check
         DEC SCROLL_Y            ; 看板を 1 ドット降ろす
-.check: JSR BootDiskCheck       ; 無い間は、BOOT_LEFT を 52 に戻し続ける
+.check: JSR BootDiskCheck       ; 無い間は、BOOT_LEFT を 52 に戻し続ける。W_HAVE は 0 のまま
         BNE .frame              ; 無い（Z＝0）
 
 ; ---- ディスクが入った：音を止め、起動の画面を作り直す
-        STA SCROLL_Y            ; A＝0
+        STA W_DEBT              ; A＝0
+        INC W_HAVE              ; 0 → 1
+.remake:
+        JSR WaitCatchUp         ; 途中でやめた時に、たまっている分（最大 17 フレーム）を進める。ほかの道では 0 なので何もしない
+        LDA #0
+        STA SCROLL_Y
         JSR BootAudio           ; 音のレジスターを、起動の用意の段と同じ値に戻す（boot.asm）
-        JSR VINTWait
-        JSR DisPFObj
-        LDA #4                  ; この周と、作り直しの間に過ぎる 3 フレームの分
-        JSR WaitTicks
+        JSR WaitBlank
 ; この画面だけで使った VRAM の絵を 0 に戻す（$0100〜$06FF と $1300〜$15FF）。
 ; 理由：本物はこの範囲に書かないので、電源を入れた時の値（エミュレーターではふつう 0）がゲームへ渡る。VRAM の絵を全部は書かない
 ;   ゲームで、猫と犬や看板の部品が出ないように、0 にしておく。
@@ -216,18 +233,91 @@ WaitScene:
         LDY #WAIT_REMAKE_DELAY  ; MakeBootScreen は、終わりの約 440 サイクルで色を書く。それが 3 つ後の帰線に入るように待つ
         JSR Delayms
         JSR MakeBootScreen
-        BIT PPUSTATUS           ; 帰線の中で戻るので、印を消してから VINTWait へ行かせる
-        RTS
+        JSR WaitSync            ; 作り直しは帰線の中で終わる。このフレームの分を調べるまで待ち、過ぎた 4 フレームの数えと乱数を進める
+        PLA                     ; $DFFE・$DFFF を元に戻す
+        STA GAME_IRQ+1
+        PLA
+        STA GAME_IRQ
+        LDA #BOOT_FRAMES        ; 残りの周を、入ってから過ぎたフレームの分だけ減らす
+        SEC
+        SBC W_HAVE
+        STA BOOT_LEFT
+        JMP WaitScene           ; 作り直しの間に抜かれていたら、起動の画面を見せずに、この画面を作る所へ戻る。入っていれば、そこで RTS する
         .endsegment
 
-; WaitTicks：WaitTick を A 回呼ぶ。壊す物：A・X・Y・$00・$3B と、WaitTick が進める物
-        .segment WaitTicksSeg
-WaitTicks:
-        STA W_COUNT
-.tick:  JSR WaitTick
-        DEC W_COUNT
-        BNE .tick
-        RTS
+; WaitBlank：垂直帰線を待って画面を消し、1 フレームに 1 回ディスクを調べるタイマーを動かす。壊す物：A
+; 本物は、ディスクが無い間も 1 フレームに 1 回、同じ時刻に $4032 を読む。絵を作る処理は何フレームもかかるので、割り込みで同じ事をする。
+; 理由は 2 つ：
+;   ・いつ入れても、読み込みが本物と同じフレームに始まるように（入れたフレームが分かるので、作り直しにかかった分を後で引ける）。
+;   ・MAME は、電源を入れてから 51 回目に $4032 を読んだ時に「ディスクが有る」に変わる（2026-12-27 に測った）。回数が本物より少ないと、
+;     ゲームの始まりが遅れる。
+        .segment WaitBlankSeg
+WaitBlank:
+        BIT PPUSTATUS           ; 古い帰線の印を消す（残っていると、次の VINTWait がすぐ戻る）
+        JSR VINTWait
+        LDA #<WaitIrq
+        STA GAME_IRQ
+        LDA #>WaitIrq
+        STA GAME_IRQ+1
+        LDA #$C0                ; IRQ の行き先＝($DFFE)
+        STA IRQ_MODE
+        LDA #<WAIT_CHECK_AT
+        STA TIMER_LOW
+        LDA #>WAIT_CHECK_AT
+        STA TIMER_HIGH
+        LDA #$03                ; 動かす＋繰り返す
+        STA TIMER_CTRL
+        LDA #<WAIT_CHECK_EVERY  ; 動かした後に書くと、2 回目から効く
+        STA TIMER_LOW
+        LDA #>WAIT_CHECK_EVERY
+        STA TIMER_HIGH
+        CLI                     ; VINTWait は、割り込みを禁じた形で戻る
+        JMP DisPFObj
+        .endsegment
+
+; WaitIrq：タイマーの割り込み。ディスクを調べて、W_HAVE と W_DEBT を数える。壊す物：無し
+; 時間：CPU の受け付け（7）と IrqEntry（14）を入れて、有る時 57、無い時 63。3 の倍数にするのは、VINTWait の待ち（1 周 3 サイクル）の途中で
+;   呼ばれても、待ちを抜ける時刻が変わらないように
+        .segment WaitIrqSeg
+WaitIrq:
+        .onepage WaitIrq, .in
+        PHA
+        LDA FDS_STATUS          ; タイマーの割り込みを消す
+        INC W_DEBT
+        INC W_HAVE
+        LDA FDS_DRIVE           ; ビット 0 が 1 なら、ディスクが無い
+        LSR A
+        BCC .in
+        LDA #0
+        STA W_HAVE
+        NOP
+.in:    PLA
+        RTI
+        .endsegment
+
+; WaitSync：このフレームの分をディスクが調べられるまで待ち、タイマーを止めて、WaitCatchUp へ続く。壊す物：A・X・Y・$00
+; 呼ぶ時：垂直帰線から、調べる時刻（約 4,535 サイクル後）までの間。$4020・$4021 は、本物が書かないので 0 に戻しておく。
+        .segment WaitSyncSeg
+WaitSync:
+        CLI                     ; 前の VINTWait が禁じたままなので
+        LDA W_DEBT
+.same:  CMP W_DEBT
+        BEQ .same
+        SEI
+        LDA #0
+        STA TIMER_CTRL
+        STA TIMER_LOW
+        STA TIMER_HIGH
+        LDA #$80                ; IRQ の行き先を、起動の時の値に戻す
+        STA IRQ_MODE
+; WaitCatchUp：W_DEBT の分だけ、数えと乱数を進める。進めている間に割り込みが増やした分も進める。壊す物：A・X・Y・$00
+WaitCatchUp:
+        LDA W_DEBT
+        BEQ .end
+        JSR WaitTick
+        DEC W_DEBT
+        BPL WaitCatchUp         ; いつも飛ぶ（多くて 21）
+.end:   RTS
         .endsegment
 
 ; WaitTick：フレームの数えと乱数の列を 1 つ進める（boot.asm の BootFrame の 1 周と同じ）。壊す物：A・X・Y・$00。進める物：$60〜$7F・$80〜$B1
@@ -278,6 +368,7 @@ WaitDraw:
 ;   4・5＝縦の段（0〜2）、3＝色の面、0〜2＝升の中の段。縦の段が 3 の所（16 バイトずつ）は使わないので、送らずに飛ばす。
 ; 受け取る物：X＝0　壊す物：A・X・Y・$10〜$1C・$40〜$4F・$0200〜$02FF
 DrawPetTiles:
+        .onepage .byte, .again  ; ページをまたぐと、1 コマが約 730 サイクル延びて、絵を作るフレームの数が変わる（看板が降り始める時刻が本物とずれる）
         LDA #$FF                ; 部分の番号は、次へ移る時に 1 足して 0 から始まる
         STA W_PART              ; X＝組む所の位置。0 で呼ばれ、コマを送り終わると、また 0 になる
         STX W_RUN               ; この 2 つが 0 なので、すぐ「次の部分へ移る」に入る
@@ -375,6 +466,8 @@ DrawPetTiles:
         STA PPUDATA
 .skip:  INX
         BNE .send
+        LDA W_HAVE              ; 1 コマ（約 1.7 フレーム）ごとに見る。ディスクが入っていれば打ち切る（WaitScene の .abort）。X は 0 のまま
+        BNE .quit
         LDA W_PART              ; 0〜15 の 16 個（8 コマ）で終わり
         CMP #15
         BEQ .end
@@ -387,7 +480,7 @@ DrawPetTiles:
 .plain: STA PPUDATA
         DEX
         BNE .star
-        RTS
+.quit:  RTS                     ; 返す物：A＝0（全部置いた。Z＝1）、0 以外（途中でやめた）
         .endsegment
 
 ; DrawWaitRects：この画面の部品で、四角を並べる。受け取る物：X・Y＝並べ方の番地　壊す物：A・X・Y・$27〜$2F

@@ -6,7 +6,8 @@ r"""Mesen と MAME で手持ちの 245 本を流し、本物の BIOS と自作�
 使い方（tools/ の中で。PYTHONUTF8=1 と PYTHONDONTWRITEBYTECODE=1 を付ける）
     python other_emu.py mesen 本物のフォルダ 自作のフォルダ --emu mesen_libretro.dll --disks ゲームのフォルダ --out 出力 [--range 1-245] [--jobs 8]
     python other_emu.py mame  本物のフォルダ 自作のフォルダ --emu mame.exe          --disks …              --out …
-    結果の表は 出力/result.tsv。regress/20261224_MesenとMAME.tsv の数と違うゲームを、最後に並べる。
+    本物の BIOS の結果は、--reuse-real 前の出力 で使い回せる（条件が違えば止まる）。条件は 出力/run.json に書く。
+    結果の表は 出力/result.tsv。regress/20261228_MesenとMAME.tsv の数と違うゲームを、最後に並べる。
     フォルダの決まり（字だけ本物にした版・リポジトリの外に置く）は regress.py と同じ。
     終わりの番号：0＝表と全部同じ、1＝表と違う物がある、2＝流せなかった物がある。
 
@@ -19,6 +20,7 @@ r"""Mesen と MAME で手持ちの 245 本を流し、本物の BIOS と自作�
     画面の違いは、悪い物とは限らない。渡る時刻が 1 サイクル違うだけで、乱数を使うゲームは変わる（互換性.md）。
 """
 import argparse
+import json
 import os
 import random
 import re
@@ -34,7 +36,7 @@ from pathlib import Path
 from regress import HERE, LIST, check_out, die
 
 END, FROM, SIDE = 3000, 1000, 1700        # 終わり、比べ始め（この次のフレームから）、面を替えるフレーム
-TABLE = HERE.parent / "regress" / "20261224_MesenとMAME.tsv"
+TABLE = HERE.parent / "regress" / "20261228_MesenとMAME.tsv"
 COLUMN = {"mesen": 2, "mame": 3}          # 上の表で、それぞれの結果が入っている列
 # MAME が BIOS を読む時の名前（版違いの 2 つ）。どちらにも、比べる BIOS を置く。片方でも本物のままだと、本物どうしを比べて「違い 0」になる
 MAME_BIOS = ("rp2c33-01.bin", "rp2c33a-01a.bin")
@@ -183,11 +185,22 @@ def mame(a, n, who, disk, out):
     return p
 
 
+def conditions(a):
+    """本物の BIOS の結果を左右する物の CRC32 を辞書で返す。main が 出力/run.json に書き、--reuse-real の時に前の回と比べる。"""
+    files = {"real": a.real / "disksys.rom", "emu": a.emu, "py": HERE / "other_emu.py", "lua": HERE / "other_emu.lua"}
+    return {"kind": a.kind, "disks": str(a.disks), **{k: f"{zlib.crc32(p.read_bytes()):08x}" for k, p in files.items()}}
+
+
 def one(a, n, title):
     """1 本を本物と自作で流し、表の 1 行 [番号, 題, 状態, 違うフレームの数, 最初, 最後, 画面の種類：本物, 同：自作] を返す。流せなかった時は、状態に理由を書く。"""
     try:
         got = {}
         for who in ("real", "mine"):
+            if who == "real" and a.reuse_real:            # 条件が同じ事は main が確認済み。記録が無い・足りないゲームは下で失敗になる
+                got[who] = (a.reuse_real / "play" / f"{n}_real" / "marks.txt").read_text().split()
+                if len(got[who]) != END:
+                    raise RuntimeError(f"使い回す本物の記録が {len(got[who])} 個（{END} 個のはず）")
+                continue
             out = a.out / "play" / f"{n}_{who}"
             shutil.rmtree(out, ignore_errors=True)        # 前の回の記録を、今の回の物と取り違えないように消す
             out.mkdir(parents=True)
@@ -230,7 +243,17 @@ def main(a):
     games = [g for g in games if int(lo) <= g[0] <= int(hi or lo)]
     if len(games) != int(hi or lo) - int(lo) + 1 or not games:
         die(f"--range {a.range} のうち、一覧にあるのは {len(games)} 本だけです")
+    now = conditions(a)
+    if a.reuse_real:
+        a.reuse_real = Path(a.reuse_real).resolve()
+        if a.reuse_real == a.out:
+            die("--reuse-real と --out が同じフォルダです")
+        log = a.reuse_real / "run.json"
+        if not log.exists() or json.loads(log.read_text(encoding="utf-8"))["conditions"] != now:
+            die(f"本物の結果を使い回せません（{log} が無いか、BIOS・エミュレーター・道具が前の回と違います）")
     a.out.mkdir(parents=True, exist_ok=True)
+    mine = f"{zlib.crc32((a.mine / 'disksys.rom').read_bytes()):08x}"
+    (a.out / "run.json").write_text(json.dumps({"mine": mine, "conditions": now}, ensure_ascii=False, indent=1), encoding="utf-8")
     if a.kind == "mame":                                  # MAME は「機械の名前のフォルダの中の ROM」を読むので、その形に置く
         for who in ("real", "mine"):
             d = a.out / f"rom_{who}" / "fds"
@@ -270,6 +293,7 @@ if __name__ == "__main__":
     p.add_argument("--disks", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--range", default="1-245")
+    p.add_argument("--reuse-real", help="前に流した時の --out のフォルダ。本物の BIOS の結果をそこから読み、自作だけを流す")
     p.add_argument("--jobs", type=int, default=8)
     try:
         code = main(p.parse_args())
