@@ -5,6 +5,7 @@
 エミュレーターでディスクシステムのゲームを動かすための、独自に実装した互換 BIOS（8KB、6502 アセンブリ）。
 本物の BIOS を解析して動きを仕様書にまとめ、その仕様書をもとにコードを新しく書きました。書いた後に、本物と動きや機械語を比べて確認しています。絵と字の形も自作です。本物のコード・ロゴ・字の形は写していません。
 コード・絵・文書の作成には、生成 AI を使っています。
+ゲームと本物の BIOS は入っていません。入手先の案内もしていません。ゲームは、自分で持っている物を使ってください。
 ゲームとの互換のために処理の番地や時間などを本物に合わせてあるので、機械語の一部と、ディスクの形式で決まっているデータは、本物と同じになります。どこが、なぜ同じかは `似ている処理.md` にあります。
 
 すぐに使う時は、「Releases」の `fds-compat-bios-v1.1.zip` をダウンロードしてください。同じ所に並ぶ「Source code」は、自分で組み立てる人向けで、組み立て済みの BIOS は入っていません。`互換性.md`・`設計.md` と、ソース・道具は、配布用の ZIP には入っていません。GitHub のリポジトリにあります。
@@ -98,7 +99,7 @@ The original BIOS was analyzed to write a specification of its behavior, and new
 **Notes**
 - For emulators only; not intended for real hardware.
 - 245 games were run in FCEUmm and Mesen with scripted input for about 50 to 100 seconds each. Three games were taken to the ending by changing memory values to skip some sections. Normal play from start to finish has not been verified, so please back up your disk images and save data.
-- No games or original BIOS files are included.
+- No games or original BIOS files are included. This project does not tell you where to get them. Please use games you own.
 - Known issue: if you eject and reinsert the disk within 1/60 second during startup, loading may begin up to 37 frames (about 0.6 second) earlier or later than with the original BIOS. Loading still starts. (Gaps of two frames or longer were tested with four games, and all of them loaded correctly.)
 - This is not an official Nintendo product.
 
